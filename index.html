@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin ElectroStore</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a1a;
+            --primary-light: #2c2c2c;
+            --accent: #FF4F1B;
+            --gray-light: #f5f5f5;
+            --text: #1a1a1a;
+            --border: #e0e0e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--gray-light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .btn-new {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-new:hover {
+            background: #e63e0f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 79, 27, 0.3);
+        }
+
+        .btn-new:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:hover {
+            background: var(--gray-light);
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-edit, .btn-delete {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #45a049;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #da190b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(255, 79, 27, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .image-preview-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 6px;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .image-preview-container img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .image-status {
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+        }
+
+        .image-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .image-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .image-status.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-save, .btn-cancel {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-save {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #e63e0f;
+        }
+
+        .btn-save:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-cancel {
+            background: #ddd;
+            color: var(--text);
+        }
+
+        .btn-cancel:hover {
+            background: #bbb;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+            word-wrap: break-word;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .notification.success {
+            background: #4CAF50;
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .tabs {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                padding: 0.8rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn-edit, .btn-delete {
+                width: 100%;
+            }
+
+            .modal-content {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚙️ Admin ElectroStore</h1>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('productos', this)">Productos</button>
+            <button class="tab-btn" onclick="switchTab('cambios', this)">Tipos de Cambio</button>
+            <button class="tab-btn" onclick="switchTab('vendedores', this)">Vendedores</button>
+        </div>
+
+        <!-- TAB PRODUCTOS -->
+        <div id="productos" class="tab-content active">
+            <div class="content-header">
+                <h2>Gestión de Productos</h2>
+                <button class="btn-new" onclick="openProductoModal('new')">+ Nuevo Producto</button>
+            </div>
+            <table id="productosTable">
+                <thead>
+                    <tr>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio Mayorista</th>
+                        <th>Precio Minorista</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="productosList"></tbody>
+            </table>
+        </div>
+
+        <!-- TAB CAMBIOS -->
+        <div id="cambios" class="tab-content">
+            <div class="content-header">
+                <h2>Tipos de Cambio</h2>
+                <button class="btn-new" onclick="openCambioModal('new')">+ Nuevo Cambio</button>
+            </div>
+            <table id="cambiosTable">
+                <thead>
+                    <tr>
+                        <th>Moneda</th>
+                        <th>Valor</th>
+                        <th>Abreviatura</th>
+                        <th>Redondeo</th>
+                        <th>Tipo Precio</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="cambiosList"></tbody>
+            </table>
+        </div>
+
+        <!-- TAB VENDEDORES -->
+        <div id="vendedores" class="tab-content">
+            <div class="content-header">
+                <h2>Vendedores</h2>
+                <button class="btn-new" onclick="openVendedorModal('new')">+ Nuevo Vendedor</button>
+            </div>
+            <table id="vendedoresTable">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Celular</th>
+                        <th>Sucursal</th>
+                        <th>Ubicación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="vendedoresList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL PRODUCTO -->
+    <div id="productoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="productoModalTitle">Nuevo Producto</h2>
+                <button class="close-btn" onclick="closeProductoModal()">×</button>
+            </div>
+            <form id="productoForm">
+                <div class="form-group">
+                    <label>URL Imagen Google Drive</label>
+                    <input type="text" id="productoUrlImagen" placeholder="Pega la URL de Google Drive aquí" required>
+                    <div class="image-preview-container" id="imagePreviewContainer" style="display: none;">
+                        <img id="imagePreview" alt="Preview">
+                        <div class="image-status" id="imageStatus"></div>
+                    </div>
+                    <input type="hidden" id="productoIdImagen">
+                </div>
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="productoNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Descripción</label>
+                    <textarea id="productoDescripcion" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Precio Mayorista</label>
+                    <input type="number" id="productoPrecioMayorista" required>
+                </div>
+                <div class="form-group">
+                    <label>Precio Minorista</label>
+                    <input type="number" id="productoPrecioMinorista" required>
+                </div>
+                <div class="form-group">
+                    <label>Categoría (Selecciona o escribe nueva)</label>
+                    <input type="text" id="productoCategoria" list="categoriasDatalist" required>
+                    <datalist id="categoriasDatalist"></datalist>
+                </div>
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select id="productoEstado" required>
+                        <option value="Habilitado">Habilitado</option>
+                        <option value="Deshabilitado">Deshabilitado</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeProductoModal()">Cancelar</button>
+                    <button type="submit" class="btn-save" id="btnSaveProducto">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CAMBIO -->
+    <div id="cambioModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="cambioModalTitle">Nuevo Tipo de Cambio</h2>
+                <button class="close-btn" onclick="closeCambioModal()">×</button>
+            </div>
+            <form id="cambioForm">
+                <div class="form-group">
+                    <label>Moneda</label>
+                    <input type="text" id="cambioMoneda" required>
+                </div>
+                <div class="form-group">
+                    <label>Valor</label>
+                    <input type="number" id="cambioValor" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Abreviatura</label>
+                    <input type="text" id="cambioAbreviatura" required>
+                </div>
+                <div class="form-group">
+                    <label>Cantidad Redondeo</label>
+                    <input type="number" id="cambioCantidadRedondeo" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Tipo Precio</label>
+                    <select id="cambioTipoPrecio">
+                        <option value="Precio_producto_minorista">Minorista</option>
+                        <option value="Precio_producto_mayorista">Mayorista</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeCambioModal()">Cancelar</button>
+                    <button type="submit" class="btn-save" id="btnSaveCambio">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL VENDEDOR -->
+    <div id="vendedorModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="vendedorModalTitle">Nuevo Vendedor</h2>
+                <button class="close-btn" onclick="closeVendedorModal()">×</button>
+            </div>
+            <form id="vendedorForm">
+                <div class="form-group">
+                    <label>Nombre</label>
+                    <input type="text" id="vendedorNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Celular</label>
+                    <input type="text" id="vendedorCelular" required>
+                </div>
+                <div class="form-group">
+                    <label>Sucursal</label>
+                    <input type="text" id="vendedorSucursal" required>
+                </div>
+                <div class="form-group">
+                    <label>Ubicación</label>
+                    <input type="text" id="vendedorUbicacion" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeVendedorModal()">Cancelar</button>
+                    <button type="submit" class="btn-save" id="btnSaveVendedor">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbxCoqEA70uNiNo6wS9r4gbGCSX2TcNSYWsI3kOlLXGLhoPJ9xWpBIRN3sDCJGBbSGztIA/exec';
+        
+        let productos = [];
+        let cambios = [];
+        let vendedores = [];
+        let categoriasCache = [];
+        let currentEditingRow = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllData();
+            setupFormListeners();
+            setupImagePreview();
+        });
+
+        function setupFormListeners() {
+            document.getElementById('productoForm').addEventListener('submit', saveProducto);
+            document.getElementById('cambioForm').addEventListener('submit', saveCambio);
+            document.getElementById('vendedorForm').addEventListener('submit', saveVendedor);
+        }
+
+        // ========== VERIFICADOR DE IMAGEN GOOGLE DRIVE ==========
+        function extractGoogleDriveId(url) {
+            if (!url) return null;
+            
+            let id = null;
+            // Formato: https://drive.google.com/file/d/ID/view...
+            const match1 = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+            if (match1) {
+                id = match1[1];
+            } else {
+                // Formato: https://drive.google.com/open?id=ID
+                const match2 = url.match(/id=([a-zA-Z0-9-_]+)/);
+                if (match2) {
+                    id = match2[1];
+                }
+            }
+            return id;
+        }
+
+        function setupImagePreview() {
+            const urlInput = document.getElementById('productoUrlImagen');
+            if (!urlInput) return;
+
+            urlInput.addEventListener('change', verifyAndPreviewImage);
+            urlInput.addEventListener('blur', verifyAndPreviewImage);
+        }
+
+        function verifyAndPreviewImage() {
+            const urlInput = document.getElementById('productoUrlImagen');
+            const url = urlInput.value.trim();
+            
+            if (!url) {
+                document.getElementById('imagePreviewContainer').style.display = 'none';
+                document.getElementById('productoIdImagen').value = '';
+                return;
+            }
+
+            const imageId = extractGoogleDriveId(url);
+            
+            if (!imageId) {
+                showImageStatus('error', '❌ URL no válida de Google Drive');
+                document.getElementById('productoIdImagen').value = '';
+                return;
+            }
+
+            document.getElementById('productoIdImagen').value = imageId;
+            showImageStatus('loading', '⏳ Verificando imagen...');
+
+            // Crear URL de thumbnail de Google Drive
+            const thumbnailUrl = `https://drive.google.com/thumbnail?id=${imageId}&sz=w200`;
+            
+            // Verificar si la imagen es accesible
+            const img = new Image();
+            img.onload = () => {
+                showImagePreview(thumbnailUrl, imageId);
+                showImageStatus('success', '✅ Imagen accesible y válida');
+            };
+            img.onerror = () => {
+                showImageStatus('error', '❌ No se puede acceder a la imagen');
+                document.getElementById('productoIdImagen').value = '';
+            };
+            img.src = thumbnailUrl;
+        }
+
+        function showImagePreview(url, id) {
+            const container = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+            preview.src = url;
+            container.style.display = 'flex';
+        }
+
+        function showImageStatus(type, message) {
+            const statusDiv = document.getElementById('imageStatus');
+            statusDiv.className = `image-status ${type}`;
+            statusDiv.textContent = message;
+        }
+
+        async function loadAllData() {
+            try {
+                const [productosRes, cambiosRes, vendedoresRes] = await Promise.all([
+                    fetch(API_URL + '?action=getAll'),
+                    fetch(API_URL + '?action=getCambios'),
+                    fetch(API_URL + '?action=getVendedores')
+                ]);
+
+                const productosData = await productosRes.json();
+                const cambiosData = await cambiosRes.json();
+                const vendedoresData = await vendedoresRes.json();
+
+                if (productosData.success) productos = productosData.productos;
+                if (cambiosData.success) cambios = cambiosData.cambios;
+                if (vendedoresData.success) vendedores = vendedoresData.vendedores;
+
+                renderProductos();
+                renderCambios();
+                renderVendedores();
+            } catch (err) {
+                console.error('Error cargando datos:', err);
+            }
+        }
+
+        async function loadCategoriesCache() {
+            if (categoriasCache.length > 0) return;
+            try {
+                const response = await fetch(API_URL + '?action=getCategorias');
+                const data = await response.json();
+                if (data.success && data.categorias) {
+                    categoriasCache = data.categorias;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function fillCategoriasDatalist() {
+            const datalist = document.getElementById('categoriasDatalist');
+            datalist.innerHTML = '';
+            categoriasCache.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                datalist.appendChild(option);
+            });
+        }
+
+        function renderProductos() {
+            const tbody = document.getElementById('productosList');
+            if (productos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-message">No hay productos</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = productos.map((p, idx) => `
+                <tr>
+                    <td style="text-align: center;">
+                        <img src="https://drive.google.com/thumbnail?id=${p.idImagen}&sz=w150" 
+                             alt="${p.nombre}" 
+                             style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px; cursor: pointer;"
+                             onerror="this.style.display='none'"
+                             onclick="window.open('https://drive.google.com/file/d/${p.idImagen}/view', '_blank')">
+                    </td>
+                    <td><strong>${p.nombre}</strong></td>
+                    <td>${p.categoria}</td>
+                    <td>${p.precioMayorista.toLocaleString()}</td>
+                    <td>${p.precioMinorista.toLocaleString()}</td>
+                    <td><span style="padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.85rem; ${p.estado.toLowerCase().includes('habilitado') ? 'background: #4CAF50; color: white;' : 'background: #f44336; color: white;'}">${p.estado}</span></td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-edit" onclick="openProductoModal('edit', ${idx})">Editar</button>
+                            <button class="btn-delete" onclick="deleteProducto(${p.row})">Eliminar</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCambios() {
+            const tbody = document.getElementById('cambiosList');
+            if (cambios.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-message">No hay tipos de cambio</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cambios.map((c, idx) => `
+                <tr>
+                    <td><strong>${c.moneda}</strong></td>
+                    <td>${c.valor.toFixed(2)}</td>
+                    <td>${c.abreviatura}</td>
+                    <td>${c.cantidadRedondeo}</td>
+                    <td>${c.tipoPrecio.includes('mayorista') ? 'Mayorista' : 'Minorista'}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-edit" onclick="openCambioModal('edit', ${idx})">Editar</button>
+                            <button class="btn-delete" onclick="deleteCambio(${c.row})">Eliminar</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderVendedores() {
+            const tbody = document.getElementById('vendedoresList');
+            if (vendedores.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-message">No hay vendedores</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = vendedores.map((v, idx) => `
+                <tr>
+                    <td><strong>${v.nombre}</strong></td>
+                    <td>${v.celular}</td>
+                    <td>${v.sucursal}</td>
+                    <td>${v.ubicacion}</td>
+                    <td>
+                        <div class="actions">
+                            <button class="btn-edit" onclick="openVendedorModal('edit', ${idx})">Editar</button>
+                            <button class="btn-delete" onclick="deleteVendedor(${v.row})">Eliminar</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function openProductoModal(mode, index = null) {
+            currentEditingRow = index;
+            const modal = document.getElementById('productoModal');
+            const title = document.getElementById('productoModalTitle');
+            const form = document.getElementById('productoForm');
+
+            form.reset();
+            document.getElementById('productoEstado').value = 'Habilitado';
+            document.getElementById('imagePreviewContainer').style.display = 'none';
+
+            await loadCategoriesCache();
+            fillCategoriasDatalist();
+
+            if (mode === 'edit') {
+                title.textContent = 'Editar Producto';
+                const p = productos[index];
+                document.getElementById('productoIdImagen').value = p.idImagen || '';
+                document.getElementById('productoNombre').value = p.nombre || '';
+                document.getElementById('productoDescripcion').value = p.descripcion || '';
+                document.getElementById('productoPrecioMayorista').value = p.precioMayorista || 0;
+                document.getElementById('productoPrecioMinorista').value = p.precioMinorista || 0;
+                document.getElementById('productoCategoria').value = p.categoria || '';
+                document.getElementById('productoEstado').value = p.estado || 'Habilitado';
+                
+                // Mostrar preview de imagen existente
+                if (p.idImagen) {
+                    showImagePreview(`https://drive.google.com/thumbnail?id=${p.idImagen}&sz=w200`, p.idImagen);
+                    showImageStatus('success', '✅ Imagen actual');
+                }
+            } else {
+                title.textContent = 'Nuevo Producto';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeProductoModal() {
+            document.getElementById('productoModal').classList.remove('active');
+        }
+
+        async function saveProducto(e) {
+            e.preventDefault();
+            const btnSave = document.getElementById('btnSaveProducto');
+            btnSave.disabled = true;
+
+            const imageId = document.getElementById('productoIdImagen').value;
+            if (!imageId) {
+                showNotification('Debes verificar una imagen válida');
+                btnSave.disabled = false;
+                return;
+            }
+
+            const data = {
+                action: currentEditingRow !== null ? 'actualizarProducto' : 'crearProducto',
+                idImagen: imageId,
+                nombre: document.getElementById('productoNombre').value,
+                descripcion: document.getElementById('productoDescripcion').value,
+                precioMayorista: parseInt(document.getElementById('productoPrecioMayorista').value),
+                precioMinorista: parseInt(document.getElementById('productoPrecioMinorista').value),
+                categoria: document.getElementById('productoCategoria').value,
+                estado: document.getElementById('productoEstado').value
+            };
+
+            if (currentEditingRow !== null) {
+                data.row = productos[currentEditingRow].row;
+            }
+
+            try {
+                await fetch(API_URL, { method: 'POST', body: JSON.stringify(data) });
+                showNotification('Cambio realizado correctamente');
+                closeProductoModal();
+                await loadAllData();
+            } catch (err) {
+                console.error('Error:', err);
+            } finally {
+                btnSave.disabled = false;
+            }
+        }
+
+        async function deleteProducto(row) {
+            if (!confirm('¿Seguro que quieres eliminar este producto?')) return;
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'eliminarProducto', row: row })
+                });
+                showNotification('Cambio realizado correctamente');
+                await loadAllData();
+            } catch (err) {
+                console.error('Error:', err);
+            }
+        }
+
+        function openCambioModal(mode, index = null) {
+            currentEditingRow = index;
+            const modal = document.getElementById('cambioModal');
+            const title = document.getElementById('cambioModalTitle');
+            const form = document.getElementById('cambioForm');
+
+            form.reset();
+
+            if (mode === 'edit') {
+                title.textContent = 'Editar Tipo de Cambio';
+                const c = cambios[index];
+                document.getElementById('cambioMoneda').value = c.moneda || '';
+                document.getElementById('cambioValor').value = c.valor || '';
+                document.getElementById('cambioAbreviatura').value = c.abreviatura || '';
+                document.getElementById('cambioCantidadRedondeo').value = c.cantidadRedondeo || 0;
+                document.getElementById('cambioTipoPrecio').value = c.tipoPrecio || '';
+            } else {
+                title.textContent = 'Nuevo Tipo de Cambio';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeCambioModal() {
+            document.getElementById('cambioModal').classList.remove('active');
+        }
+
+        async function saveCambio(e) {
+            e.preventDefault();
+            const btnSave = document.getElementById('btnSaveCambio');
+            btnSave.disabled = true;
+
+            const data = {
+                action: currentEditingRow !== null ? 'actualizarCambio' : 'crearCambio',
+                moneda: document.getElementById('cambioMoneda').value,
+                valor: parseFloat(document.getElementById('cambioValor').value),
+                abreviatura: document.getElementById('cambioAbreviatura').value,
+                cantidadRedondeo: parseInt(document.getElementById('cambioCantidadRedondeo').value),
+                tipoPrecio: document.getElementById('cambioTipoPrecio').value
+            };
+
+            if (currentEditingRow !== null) {
+                data.row = cambios[currentEditingRow].row;
+            }
+
+            try {
+                await fetch(API_URL, { method: 'POST', body: JSON.stringify(data) });
+                showNotification('Cambio realizado correctamente');
+                closeCambioModal();
+                await loadAllData();
+            } catch (err) {
+                console.error('Error:', err);
+            } finally {
+                btnSave.disabled = false;
+            }
+        }
+
+        async function deleteCambio(row) {
+            if (!confirm('¿Seguro que quieres eliminar este tipo de cambio?')) return;
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'eliminarCambio', row: row })
+                });
+                showNotification('Cambio realizado correctamente');
+                await loadAllData();
+            } catch (err) {
+                console.error('Error:', err);
+            }
+        }
+
+        function openVendedorModal(mode, index = null) {
+            currentEditingRow = index;
+            const modal = document.getElementById('vendedorModal');
+            const title = document.getElementById('vendedorModalTitle');
+            const form = document.getElementById('vendedorForm');
+
+            form.reset();
+
+            if (mode === 'edit') {
+                title.textContent = 'Editar Vendedor';
+                const v = vendedores[index];
+                document.getElementById('vendedorNombre').value = v.nombre || '';
+                document.getElementById('vendedorCelular').value = v.celular || '';
+                document.getElementById('vendedorSucursal').value = v.sucursal || '';
+                document.getElementById('vendedorUbicacion').value = v.ubicacion || '';
+            } else {
+                title.textContent = 'Nuevo Vendedor';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeVendedorModal() {
+            document.getElementById('vendedorModal').classList.remove('active');
+        }
+
+        async function saveVendedor(e) {
+            e.preventDefault();
+            const btnSave = document.getElementById('btnSaveVendedor');
+            btnSave.disabled = true;
+
+            const data = {
+                action: currentEditingRow !== null ? 'actualizarVendedor' : 'crearVendedor',
+                nombre: document.getElementById('vendedorNombre').value,
+                celular: document.getElementById('vendedorCelular').value,
+                sucursal: document.getElementById('vendedorSucursal').value,
+                ubicacion: document.getElementById('vendedorUbicacion').value
+            };
+
+            if (currentEditingRow !== null) {
+                data.row = vendedores[currentEditingRow].row;
+            }
+
+            try {
+                await fetch(API_URL, { method: 'POST', body: JSON.stringify(data) });
+                showNotification('Cambio realizado correctamente');
+                closeVendedorModal();
+                await loadAllData();
+            } catch (err) {
+                console.error('Error:', err);
+            } finally {
+                btnSave.disabled = false;
+            }
+        }
+
+        async function deleteVendedor(row) {
+            if (!confirm('¿Seguro que quieres eliminar este vendedor?')) return;
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'eliminarVendedor', row: row })
+                });
+                showNotification('Cambio realizado correctamente');
+                await loadAllData();
+            } catch (err) {
+                console.error('Error:', err);
+            }
+        }
+
+        function switchTab(tabName, element) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            element.classList.add('active');
+        }
+
+        function showNotification(message) {
+            const div = document.createElement('div');
+            div.className = 'notification success';
+            div.textContent = message;
+            document.body.appendChild(div);
+
+            setTimeout(() => {
+                if (div.parentNode) div.remove();
+            }, 3000);
+        }
+
+        window.addEventListener('click', (e) => {
+            const productoModal = document.getElementById('productoModal');
+            const cambioModal = document.getElementById('cambioModal');
+            const vendedorModal = document.getElementById('vendedorModal');
+
+            if (e.target === productoModal) productoModal.classList.remove('active');
+            if (e.target === cambioModal) cambioModal.classList.remove('active');
+            if (e.target === vendedorModal) vendedorModal.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
